@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Motor Fault Diagnosis — Agustín</title>
   <meta name="description"
-    content="Model-based fault diagnosis for squirrel-cage induction motors.">
+    content="Observer-based detection of incipient inter-turn short circuits in squirrel-cage induction motors from stator currents.">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,14 +25,15 @@
       <span class="badge badge-progress">In Progress</span>
       <h1 class="page-title">Motor Fault Diagnosis</h1>
       <p class="hero-text">
-        In this project I'm developing model-based fault diagnosis for
-        squirrel-cage induction motors, turning measured signals into an
-        early warning of developing faults. It's a work in progress.
+        My undergraduate thesis: detecting stator inter-turn short circuits in
+        induction motors early, before they grow into a failure, using only
+        the motor's voltages and currents.
       </p>
       <div class="tag-row">
         <span class="tag">MATLAB</span>
-        <span class="tag">Diagnostics</span>
-        <span class="tag">Signal Processing</span>
+        <span class="tag">Simulink</span>
+        <span class="tag">State Observers</span>
+        <span class="tag">Fault Diagnosis</span>
       </div>
       <a class="btn btn-secondary" href="https://github.com/aguscsc/induction-motor-fault-diagnosis-RUL" target="_blank"
         rel="noopener">View repository →</a>
@@ -40,22 +41,59 @@
 
     <section class="section container">
       <figure class="figure figure-small">
-        <img src="/assets/projects/Induction_motor_RUL/motor.png"
+        <img src="/assets/projects/Induction_motor_fault/motor.png"
           alt="Cutaway illustration of a squirrel-cage induction motor" loading="lazy">
-        <figcaption>Squirrel-cage induction motor — the machine under diagnosis.</figcaption>
+        <figcaption>Squirrel-cage induction motor, the machine under diagnosis.</figcaption>
       </figure>
     </section>
 
     <section class="section container" style="padding-top: 0;">
       <div class="section-head">
-        <h2>Diagnostics.</h2>
+        <p class="eyebrow">Approach</p>
+        <h2>Residual-based fault detection.</h2>
       </div>
 
-      <div class="subsection-list">
-        <div class="subsection">
-          <h3>Fault Diagnosis</h3>
-          <p>Model-based detection and classification of developing faults in squirrel-cage induction motors from
-            measured electrical and mechanical signals.</p>
+      <div class="subproject">
+        <p>
+          I modelled the motor with a shorted-turn fault in Simulink and
+          validated it against Simscape. A Luenberger observer runs a model of
+          the healthy machine in parallel, and the difference between measured
+          and estimated current is the residual: zero for a healthy motor,
+          persistent when there is a fault. The observer is sensorless: a PI
+          adaptation loop estimates rotor speed from the voltages and currents,
+          so no encoder is needed on the shaft.
+        </p>
+
+        <figure class="figure" style="max-width: 960px; margin-bottom: 24px;">
+          <img src="/assets/projects/Induction_motor_fault/adaptive_simulink.png"
+            alt="Simulink diagram with the fault loop on phase a, the Luenberger observer and residual, and the adaptive speed estimator"
+            loading="lazy">
+          <figcaption>Simulink: fault loop, Luenberger observer and residual, and adaptive speed estimation.</figcaption>
+        </figure>
+
+        <div class="figure-row">
+          <figure class="figure" style="--ar: 1.27;">
+            <img src="/assets/projects/Induction_motor_fault/healthy_adaptive_residual_ab.png"
+              alt="Healthy-machine residual: decaying transients at start-up and at the load step, zero otherwise"
+              loading="lazy">
+            <figcaption>Healthy motor: transients at start-up and at the load step, then zero.</figcaption>
+          </figure>
+          <figure class="figure" style="--ar: 1.27;">
+            <img src="/assets/projects/Induction_motor_fault/fault5_adaptive_residual_ab.png"
+              alt="Faulted-machine residual: persistent oscillation of about 0.12 to 0.15 A" loading="lazy">
+            <figcaption>5% of turns shorted: persistent residual. Both: α/β residual [A] vs. time [s].</figcaption>
+          </figure>
+        </div>
+
+        <div class="subsection-list">
+          <div class="subsection">
+            <h3>Simulation</h3>
+            <p>Faulted motor model, observer design and residual generation.</p>
+          </div>
+          <div class="subsection is-planned">
+            <h3>Lab validation <span class="badge badge-planned">Planned</span></h3>
+            <p>Testing on a 1.1 kW motor with emulated faults of controlled severity.</p>
+          </div>
         </div>
       </div>
     </section>
