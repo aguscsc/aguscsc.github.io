@@ -42,12 +42,30 @@
       </div>
 
       <div class="subproject">
-        <h3>Buck Synchronous</h3>
+        <h3>Bidirectional Synchronous Buck</h3>
         <p>
-          In this project I designed and implemented a synchronous buck
-          converter, controlling its output with a PIC32 and developing a
-          monitoring system with an ESP32.
+          With Ignacio Cerda and Gian Luca Barbagelata, I designed and built a
+          bidirectional synchronous converter that steps down in buck mode and
+          steps up in boost mode, from component sizing and simulation through
+          to a custom PCB. A PIC32 generates the PWM, a Python GUI sets mode,
+          duty cycle and frequency over USB, and an ESP32 add-on board sends
+          voltage telemetry back over Wi-Fi.
         </p>
+
+        <div class="subsection-list" style="margin-bottom: 24px;">
+          <div class="subsection">
+            <h3>Ratings</h3>
+            <p>Buck 23 V → up to 14 V, boost 12 V → up to 27 V, 5 W, 60 kHz switching.</p>
+          </div>
+          <div class="subsection">
+            <h3>Hardware</h3>
+            <p>Two IRFZ44N MOSFETs with an IR2184 half-bridge driver, T106-26 toroidal inductor, KiCad PCB.</p>
+          </div>
+          <div class="subsection">
+            <h3>Measured</h3>
+            <p>Efficiency 91.8–97.5% in buck mode and 91.3–98.5% in boost mode across the tested duty cycles.</p>
+          </div>
+        </div>
 
         <div class="figure-row">
           <figure class="figure" style="--ar: 1.91">
@@ -57,16 +75,28 @@
           </figure>
           <figure class="figure" style="--ar: 1.77">
             <img src="/assets/projects/Buck_synchronus/gui.png"
-              alt="Custom ESP32-based monitoring GUI connected to the converter over serial, showing live duty cycle control and voltage/PWM plots"
+              alt="Python control GUI for the PIC32, with mode, duty cycle and frequency controls and live PWM and output voltage plots"
               loading="lazy">
-            <figcaption>ESP32 monitoring GUI — live duty cycle control, PWM and output voltage plots over a serial link.
-            </figcaption>
+            <figcaption>Python control GUI: mode, duty cycle and frequency, with live PWM and output plots.</figcaption>
           </figure>
           <figure class="figure figure-photo" style="--ar: 0.86">
             <img src="/assets/projects/Buck_synchronus/bucksito_comp.jpg"
               alt="Assembled bidirectional buck converter in a 3D-printed base, labelled IRFZ44N MOSFETs, inductor, buck, boost and VCC terminals"
               loading="lazy">
             <figcaption>The assembled board.</figcaption>
+          </figure>
+        </div>
+
+        <div class="figure-row">
+          <figure class="figure" style="--ar: 1.67;">
+            <img src="/assets/projects/Buck_synchronus/BUCK_C.PNG"
+              alt="Oscilloscope capture of the triangular inductor current, mean 434 mA" loading="lazy">
+            <figcaption>Buck mode, 13.9 V out: inductor current, 434 mA mean (50 mA/div, 10 µs/div).</figcaption>
+          </figure>
+          <figure class="figure" style="--ar: 1.67;">
+            <img src="/assets/projects/Buck_synchronus/BUCK_V.PNG"
+              alt="Oscilloscope capture of the output voltage ripple around 13.9 V" loading="lazy">
+            <figcaption>Output voltage ripple, about 140 mV around 13.9 V (200 mV/div).</figcaption>
           </figure>
         </div>
 
@@ -77,11 +107,57 @@
       <div class="subproject">
         <h3>Buck Control Type 3</h3>
         <p>
-          Using a LaunchXL-F28379D, I designed and implemented a Type III
-          control loop digitally — chosen for the phase boost it gives near
-          crossover, keeping adequate phase margin and bandwidth despite the
-          converter's double pole. Demo below.
+          With Fernando Caro, I designed and built a buck converter regulated by
+          a digital Type III compensator on a LaunchXL-F28379D. We derived the
+          small-signal model, designed the compensator with the K-factor method
+          for the phase boost needed past the LC double pole, discretized it
+          with Tustin and prewarping, and ran the difference equation in a PWM
+          interrupt every switching cycle. A Python GUI over UART shows the
+          output and duty cycle live and changes the setpoint.
         </p>
+
+        <div class="subsection-list" style="margin-bottom: 24px;">
+          <div class="subsection">
+            <h3>Operating point</h3>
+            <p>12 V → 10 V, 5 W, 20 Ω load, 100 kHz switching.</p>
+          </div>
+          <div class="subsection">
+            <h3>Hardware</h3>
+            <p>IRF540 MOSFET with IR2112 driver, 1N5822 Schottky diode, hand-wound 400 µH toroidal inductor.</p>
+          </div>
+          <div class="subsection">
+            <h3>Control</h3>
+            <p>Type III, 15 kHz target crossover. 88° phase margin in the discrete loop, including a half-sample
+              computation delay.</p>
+          </div>
+          <div class="subsection">
+            <h3>Measured</h3>
+            <p>95.4% efficiency at 10 V output, staying above 85% across 3–10 V. Output holds its setpoint through
+              load and input-voltage steps.</p>
+          </div>
+        </div>
+
+        <figure class="figure" style="margin-bottom: 24px;">
+          <img src="/assets/projects/Buck_type3/test_bench.jpg"
+            alt="Lab bench with power supplies, oscilloscope, the converter board, the LaunchXL and a rheostat load"
+            loading="lazy">
+          <figcaption>Test bench: supplies, converter, LaunchXL, rheostat load and oscilloscope.</figcaption>
+        </figure>
+
+        <div class="figure-row">
+          <figure class="figure" style="--ar: 1.67;">
+            <img src="/assets/projects/Buck_type3/scope_setpoint.png"
+              alt="Oscilloscope capture of the output voltage stepping down and back up as the setpoint changes"
+              loading="lazy">
+            <figcaption>Output voltage following setpoint steps (2 V/div, 2 s/div).</figcaption>
+          </figure>
+          <figure class="figure" style="--ar: 1.67;">
+            <img src="/assets/projects/Buck_type3/scope_vin_step.png"
+              alt="Oscilloscope capture: input voltage stepping from 11.2 V to 13.8 V while the output stays flat"
+              loading="lazy">
+            <figcaption>Input stepped from 11.2 V to 13.8 V (cyan) while the output (yellow) stays put.</figcaption>
+          </figure>
+        </div>
 
         <div class="video-embed">
           <iframe src="https://www.youtube.com/embed/nPwh1WUrt-o" title="Buck converter Type III compensator demo"
@@ -91,6 +167,9 @@
         </div>
         <p class="video-caption"><a href="https://youtu.be/nPwh1WUrt-o" target="_blank" rel="noopener">Watch on YouTube
             →</a></p>
+
+        <a class="btn btn-secondary" href="/assets/projects/Buck_type3/buck_type3_report.pdf" target="_blank"
+          rel="noopener">Read the technical report (Spanish) →</a>
       </div>
 
       <div class="subproject">

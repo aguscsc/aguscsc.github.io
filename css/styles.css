@@ -703,6 +703,46 @@ figure.figure figcaption {
   border: 0;
 }
 
+/* Thumbnail link for videos that can't be embedded */
+.video-thumb {
+  display: block;
+}
+
+.video-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-thumb .play-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 68px;
+  height: 48px;
+  transform: translate(-50%, -50%);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.7);
+  transition: background 0.15s;
+}
+
+.video-thumb .play-icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  transform: translate(-50%, -50%);
+  border-style: solid;
+  border-width: 10px 0 10px 17px;
+  border-color: transparent transparent transparent #fff;
+}
+
+.video-thumb:hover .play-icon {
+  background: #e62117;
+}
+
 .video-caption {
   font-family: var(--font-mono);
   font-size: 0.8rem;
