@@ -76,3 +76,15 @@ function renderSite(activeKey) {
     if (icon) el.innerHTML = icon;
   });
 }
+
+// Private visitor analytics (GoatCounter). Stats are only visible on the
+// GoatCounter dashboard, nothing is shown on the site. GoatCounter skips
+// localhost automatically. To stop counting your own visits in a browser,
+// open https://aguscsc.github.io/#toggle-goatcounter once.
+(function loadGoatCounter() {
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = "https://gc.zgo.at/count.js";
+  s.setAttribute("data-goatcounter", "https://aguscsc.goatcounter.com/count");
+  document.head.appendChild(s);
+})();
